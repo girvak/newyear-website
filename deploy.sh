@@ -76,6 +76,10 @@ NGINX
 # ---------- Sunucuda çalışan bölüm ----------
 if [[ "${1:-}" == "--sunucu" ]]; then
   cd "$(dirname "$0")"
+  # Bu iki dosya GitHub'da yoktur; kendi bilgisayarınızdan kopyalanır.
+  { [[ -f .env ]] && grep -qE '^BREVO_API_KEY=.+' .env; } || dur ".env yok ya da içinde BREVO_API_KEY boş."
+  [[ -f icerik/veri.js ]] || dur "icerik/veri.js yok. Kendi bilgisayarınızdan: scp icerik/veri.js $(whoami)@SUNUCU_IP:$PWD/icerik/veri.js"
+  if grep -q 'ORNEK-' icerik/veri.js; then dur "icerik/veri.js içinde örnek indirim kodu (ORNEK-) var."; fi
   chmod 600 .env
 
   KOK=""; [[ $(id -u) -eq 0 ]] || KOK="sudo"

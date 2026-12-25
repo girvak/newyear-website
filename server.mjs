@@ -111,8 +111,6 @@ const sunucu = http.createServer(async (istek, yanit) => {
     const m = /^\/h\/([^/]+)\/?$/.exec(yol);
     if (m || yol === '/' || yol === '/index.html') {
       const nonce = randomBytes(16).toString('base64');
-      // Sayfa başlıktan önce üretilir: hata olursa boş bir "başarılı" yanıt dönmesin.
-      const html = sayfa(m ? m[1] : '', istek.method === 'GET' && !url.searchParams.has('onizleme'), nonce);
       // Gövde başlıktan önce hazırlanır: hata olursa boş "200" gitmesin.
       // ?onizleme: yöneticinin kendi bakışı sayılmaz.
       const govde = sayfa(m ? m[1] : '', istek.method === 'GET' && !url.searchParams.has('onizleme'), nonce);
