@@ -11,6 +11,86 @@
   const SORUNLU = ['hata', 'belirsiz', 'ulasmadi'];
   let veri = null, dosya = null, zamanlayici = 0, bildirimZ = 0, mailZ = 0;
 
+  const SEKMELER = { genel: 'genel', kisiler: 'kisilerSekme', eposta: 'epostaSekme' };
+  function sekme(ad) {
+    if (!SEKMELER[ad]) ad = 'genel';
+    for (const [k, id] of Object.entries(SEKMELER)) {
+      $(id).hidden = k !== ad;
+      $(`s-${k}`).setAttribute('aria-selected', String(k === ad));
+    }
+    history.replaceState(null, '', `#${ad}`);
+  }
+
+  // Rakamlar 5×7 noktayla çizilir.
+  const RAKAM = {
+    0: '01110100011001110101110011000101110', 1: '00100011000010000100001000010001110', 2: '01110100010000100010001000100011111',
+    3: '11111000100010000010000011000101110', 4: '00010001100101010010111110001000010', 5: '11111100001111000001000011000101110',
+    6: '00110010001000011110100011000101110', 7: '11111000010001000100010000100001000', 8: '01110100011000101110100011000101110',
+    9: '01110100011000101111000010001001100', '%': '11000110010001000100010001001100011',
+  };
+  function noktali(metin) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    const harfler = [...String(metin)];
+    svg.setAttribute('viewBox', `0 0 ${harfler.length * 6 - 1} 7`);
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', metin);
+    harfler.forEach((h, i) => [...RAKAM[h].replace(/ /g, '')].forEach((d, n) => {
+      if (d !== '1') return;
+      const c = document.createElementNS(NS, 'circle');
+      c.setAttribute('cx', i * 6 + (n % 5) + 0.5);
+      c.setAttribute('cy', Math.floor(n / 5) + 0.5);
+      c.setAttribute('r', 0.4);
+      svg.append(c);
+    }));
+    return svg;
+  }
+
+  function istatistik(v) {
+    const say = (f) => v.kisiler.filter(f).length;
+    const gonderilen = say((k) => k.durum === 'gonderildi');
+    const acan = say((k) => k.acildi);
+    $('ozet').replaceChildren(...[
+      ['Kişi', v.kisiler.length, ''], ['Gönderildi', gonderilen, 'yesil'], ['Bekliyor', say((k) => k.durum === 'bekliyor' || k.durum === 'gonderiliyor'), 'gri'],
+      ['Sorunlu', say((k) => SORUNLU.includes(k.durum)), 'kirmizi'], ['Kutusunu açan', acan, 'altin-n'],
+    ].map(([ad, n, renk]) => {
+      const d = el('div', `kart ${renk}`);
+      const dd = el('dd', 'nokta');
+      dd.append(noktali(n));
+      d.append(el('dt', '', ad), dd);
+      return d;
+    }));
+    const ulasan = say((k) => k.durum === 'gonderildi' || k.acildi);
+    const oran = ulasan ? Math.min(100, Math.round((acan / ulasan) * 100)) : 0;
+    $('oran').replaceChildren(noktali(`${oran}%`));
+    $('oranNot').textContent = ulasan ? `${ulasan} gönderimden ${acan} kişi kutusunu açtı.` : 'Henüz gönderim yapılmadı.';
+    $('oranSerit').style.width = `${oran}%`;
+    const tum = v.kisiler.length || 1;
+    $('huni').replaceChildren(...[
+      ['Gönderildi', gonderilen], ['Ulaştığı doğrulandı', say((k) => k.teslim)], ['Linke girdi', say((k) => k.ziyaret || k.acildi)], ['Kutuyu açtı', acan],
+    ].map(([ad, n]) => {
+      const li = el('li');
+      const serit = el('div', 'serit');
+      const dolu = el('span');
+      dolu.style.width = `${(n / tum) * 100}%`;
+      serit.append(dolu);
+      li.append(el('span', '', ad), el('b', '', n), serit);
+      return li;
+    }));
+    const son = v.kisiler.filter((k) => k.acildi).sort((a, b) => b.acildi.localeCompare(a.acildi)).slice(0, 5);
+    $('sonAcan').replaceChildren(...(son.length ? son.map((k) => {
+      const li = el('li');
+      li.append(el('b', '', k.ad || k.email), el('small', '', tarih(k.acildi)));
+      return li;
+    }) : [el('li', 'ipucu', 'Henüz kimse açmadı.')]));
+    const sorunlu = say((k) => SORUNLU.includes(k.durum));
+    $('sorunBaslik').textContent = sorunlu ? `${sorunlu} kişide e-posta sorunu var` : 'Sorunlu e-posta yok';
+    $('sorunNot').textContent = sorunlu ? 'Adresi düzeltip yeniden gönderebilirsiniz.' : 'Ulaşmayan ya da gönderilemeyen olursa burada görünür.';
+    $('sorunGit').hidden = !sorunlu;
+    const bekleyenHatirlatma = hatirlanacak();
+    $('hatirBaslik').textContent = bekleyenHatirlatma ? `${bekleyenHatirlatma} kişiye hatırlatılabilir` : 'Hatırlatılacak kimse yok';
+  }
+
   function bildir(m) {
     $('bildirim').textContent = m;
     $('bildirim').hidden = false;
@@ -83,12 +163,7 @@
     konuYaz();
     $('engeller').hidden = !v.engeller.length;
     $('engeller').replaceChildren(...v.engeller.map((e) => el('li', '', e)));
-    const say = (d) => v.kisiler.filter((k) => d.includes(k.durum)).length;
-    $('ozet').replaceChildren(...[['Kişi', v.kisiler.length], ['Gönderildi', say(['gonderildi'])], ['Bekliyor', say(['bekliyor', 'gonderiliyor'])], ['Sorunlu', say(SORUNLU)], ['Kutusunu açan', v.kisiler.filter((k) => k.acildi).length]].map(([a, n]) => {
-      const d = el('div');
-      d.append(el('dt', '', a), el('dd', '', n));
-      return d;
-    }));
+    istatistik(v);
     const { is } = v;
     $('cubuk').hidden = !is.suruyor;
     $('cubuk').max = is.toplam || 1;
@@ -110,6 +185,28 @@
       && (!suz || (suz === 'sorunlu' ? SORUNLU.includes(k.durum) : (suz === 'acti') === Boolean(k.acildi))));
     $('bos').textContent = veri.kisiler.length ? (liste.length > 300 ? `İlk 300 kişi gösteriliyor (toplam ${liste.length}). Aramayı kullanın.` : liste.length ? '' : 'Aramaya ya da süzgece uyan kimse yok.') : 'Henüz kimse yok. Bir CSV yükleyin.';
     $('kisiler').replaceChildren(...liste.slice(0, 300).map(satir));
+  }
+
+  const IKON = {
+    'Linki kopyala': 'M9 9h10v11H9zM5 15V4h10',
+    'Sayfasını aç': 'M14 5h5v5M19 5l-8 8M17 14v5H5V7h5',
+    'Gönder': 'M4 12 20 4l-5 16-3-7-8-1z',
+    'Yeniden gönder': 'M4 12 20 4l-5 16-3-7-8-1z',
+    'Düzenle': 'M5 19h4L19 9l-4-4L5 15zM13 7l4 4',
+    'Sil': 'M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12',
+  };
+  function ikonlu(e, ad) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    const yol = document.createElementNS(NS, 'path');
+    yol.setAttribute('d', IKON[ad]);
+    svg.append(yol);
+    e.replaceChildren(svg);
+    e.classList.add('ikon');
+    e.title = ad;
+    e.setAttribute('aria-label', ad);
   }
 
   function satir(k) {
@@ -134,11 +231,13 @@
       const b = el('button', '', ad);
       b.type = 'button';
       b.onclick = eylem(b, is);
+      if (IKON[ad]) ikonlu(b, ad);
       i.append(b);
       return b;
     };
     dugme('Linki kopyala', async () => { await navigator.clipboard.writeText(k.link); bildir('Link kopyalandı.'); });
-    const ac = el('a', 'bag', 'Aç');
+    const ac = el('a');
+    ikonlu(ac, 'Sayfasını aç');
     ac.href = `${k.link}?onizleme=1`; ac.target = '_blank'; ac.rel = 'noopener';
     i.append(ac);
     const g = dugme(['gonderildi', 'belirsiz', 'ulasmadi'].includes(k.durum) ? 'Yeniden gönder' : 'Gönder', async () => {
@@ -290,6 +389,28 @@
   });
   $('ara').oninput = tablo;
   $('suz').onchange = tablo;
+  for (const ad of Object.keys(SEKMELER)) $(`s-${ad}`).onclick = () => sekme(ad);
+  sekme(location.hash.slice(1));
+  $('sorunGit').onclick = () => { $('suz').value = 'sorunlu'; $('ara').value = ''; tablo(); sekme('kisiler'); };
+  $('hatirGit').onclick = () => { $('tur').value = 'hatirlatma'; konuYaz(); mailOnizle(); sekme('eposta'); };
+  for (const [id, dar] of [['genis', false], ['dar', true]]) {
+    $(id).onclick = () => {
+      $('mail').classList.toggle('dar', dar);
+      $('genis').setAttribute('aria-pressed', String(!dar));
+      $('dar').setAttribute('aria-pressed', String(dar));
+    };
+  }
+  // Dosya sürükleyip bırakma, seçmeyle aynı yoldan yürür.
+  for (const olay of ['dragover', 'dragleave', 'drop']) {
+    $('birak').addEventListener(olay, (e) => {
+      e.preventDefault();
+      $('birak').classList.toggle('uzerinde', olay === 'dragover');
+      if (olay === 'drop' && e.dataTransfer.files.length) {
+        $('dosya').files = e.dataTransfer.files;
+        $('dosya').onchange();
+      }
+    });
+  }
   $('teslim').onclick = eylem($('teslim'), async () => {
     ciz(await api('teslim', {}));
     const n = veri.kisiler.filter((k) => k.durum === 'ulasmadi').length;

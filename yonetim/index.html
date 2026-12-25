@@ -10,92 +10,186 @@
 </head>
 <body>
   <form id="giris" class="giris" hidden>
-    <h1>Yönetim</h1>
-    <label for="eposta">E-posta</label>
-    <input id="eposta" type="email" autocomplete="email" placeholder="ad@girisimcilikvakfi.org" required>
-    <div class="adim" id="kodAdimi" hidden>
-      <p class="ipucu">Adres yetkiliyse 6 haneli kod e-postanıza gönderildi. 10 dakika geçerli.</p>
-      <label for="kod">Giriş kodu</label>
-      <input id="kod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}">
+    <div class="sahne" aria-hidden="true">
+      <div class="yorunge">
+        <div class="halka h1" style="--sure:60s">
+          <span style="--a:20deg"><img src="/logolar/tahta.webp" alt=""></span>
+          <span style="--a:140deg"><img src="/logolar/evreka.webp" alt=""></span>
+          <span style="--a:260deg"><img src="/logolar/biorenda.webp" alt=""></span>
+        </div>
+        <div class="halka h2" style="--sure:90s">
+          <span style="--a:65deg"><img src="/logolar/hardal.webp" alt=""></span>
+          <span style="--a:155deg"><img src="/logolar/medhom.webp" alt=""></span>
+          <span style="--a:245deg"><img src="/logolar/jobtogo.webp" alt=""></span>
+          <span style="--a:335deg"><img src="/logolar/varsapp.webp" alt=""></span>
+        </div>
+        <div class="halka h3" style="--sure:130s">
+          <span style="--a:0deg"><img src="/logolar/amanos.webp" alt=""></span>
+          <span style="--a:72deg"><img src="/logolar/dmtolead.webp" alt=""></span>
+          <span style="--a:144deg"><img src="/logolar/hekimanne.webp" alt=""></span>
+          <span style="--a:216deg"><img src="/logolar/vignetim.svg" alt=""></span>
+          <span style="--a:288deg"><img src="/logolar/factoryofus.webp" alt=""></span>
+        </div>
+        <p class="buyuk">Yeni yıl<br>gönderimi</p>
+      </div>
     </div>
-    <button class="ana" id="girisDugme">Kod gönder</button>
-    <button type="button" class="bag" id="yenidenKod" hidden>Yeni kod gönder</button>
-    <p class="hata" id="girisHata" role="alert"></p>
+    <div class="form-yan">
+      <div class="form-kutu">
+        <span class="logo" role="img" aria-label="Girişimcilik Vakfı"></span>
+        <h1>Tekrar hoş geldiniz</h1>
+        <p class="alt">E-postanıza göndereceğimiz tek kullanımlık kodla giriş yapın.</p>
+        <label for="eposta">E-posta</label>
+        <input id="eposta" type="email" autocomplete="email" placeholder="ad@girisimcilikvakfi.org" required>
+        <div class="adim" id="kodAdimi" hidden>
+          <p class="ipucu">Adres yetkiliyse 6 haneli kod e-postanıza gönderildi. 10 dakika geçerli.</p>
+          <label for="kod">Giriş kodu</label>
+          <input id="kod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="••••••">
+        </div>
+        <button class="ana" id="girisDugme">Kod gönder</button>
+        <button type="button" class="bag" id="yenidenKod" hidden>Yeni kod gönder</button>
+        <p class="hata" id="girisHata" role="alert"></p>
+      </div>
+    </div>
   </form>
 
   <div id="panel" hidden>
     <header>
-      <h1>Yeni yıl gönderimi</h1>
-      <button type="button" class="bag" id="cikis">Çıkış</button>
+      <p class="marka"><span class="logo" role="img" aria-label="Girişimcilik Vakfı"></span></p>
+      <button type="button" class="hap" id="cikis">Çıkış</button>
     </header>
     <main>
+      <div class="giris-baslik">
+        <h1>Yeni yıl gönderimi</h1>
+        <p>Listeyi yükleyin, e-postayı kontrol edip gönderin; kimin kutusunu açtığını buradan izleyin.</p>
+      </div>
+      <nav class="sekmeler" role="tablist" aria-label="Bölümler">
+        <button type="button" role="tab" id="s-genel" aria-controls="genel">Genel</button>
+        <button type="button" role="tab" id="s-kisiler" aria-controls="kisilerSekme">Kişiler</button>
+        <button type="button" role="tab" id="s-eposta" aria-controls="epostaSekme">E-posta</button>
+      </nav>
       <ul class="uyari" id="engeller" hidden></ul>
-      <dl class="ozet" id="ozet"></dl>
 
-      <section>
-        <h2><span>1</span> Listeyi yükle</h2>
-        <p>Sütunlar: <b>ad soyad</b>, <b>email</b>, <b>yeni yıl mesajı</b>. Ad soyad ve e-posta zorunlu; mesaj boş kalabilir. E-postalarda yalnız ilk ad kullanılır (Muhammed Enes Arslan → “Merhaba Muhammed”). Aynı e-postayı yeniden yüklerseniz linki değişmez.
-          <a href="#" id="ornek">Örnek CSV indir</a></p>
-        <input type="file" id="dosya" accept=".csv,text/csv" aria-label="CSV dosyası">
-        <div id="onizleme" class="onizleme" hidden></div>
-      </section>
+      <div role="tabpanel" id="genel" aria-labelledby="s-genel">
+        <dl class="ozet" id="ozet"></dl>
+        <div class="izgara">
+          <section class="kart vurgu">
+            <p class="etiket">Açılma oranı</p>
+            <h2>Kutusunu açanlar</h2>
+            <div class="nokta buyuk-sayi" id="oran"></div>
+            <p id="oranNot"></p>
+            <div class="serit"><span id="oranSerit"></span></div>
+          </section>
+          <section class="kart">
+            <p class="etiket">Yolculuk</p>
+            <h2>E-postadan kutuya</h2>
+            <ul class="huni" id="huni"></ul>
+          </section>
+          <section class="kart">
+            <p class="etiket">Son hareketler</p>
+            <h2>Kutusunu yeni açanlar</h2>
+            <ul class="son-acan" id="sonAcan"></ul>
+          </section>
+          <section class="kart gul">
+            <p class="etiket">İlgilenmeniz gereken</p>
+            <h2 id="sorunBaslik">Sorunlu e-posta yok</h2>
+            <p id="sorunNot"></p>
+            <button type="button" class="hap" id="sorunGit">Listede göster</button>
+          </section>
+          <section class="kart altin">
+            <p class="etiket">Hatırlatma</p>
+            <h2 id="hatirBaslik"></h2>
+            <p>E-postayı alıp kutusunu henüz açmayanlar.</p>
+            <button type="button" class="hap" id="hatirGit">Gönderim sayfasına git</button>
+          </section>
+        </div>
+      </div>
 
-      <section>
-        <h2><span>2</span> E-postayı hazırla</h2>
-        <div class="iki">
-          <div>
-            <label for="tur">Hangi e-posta</label>
-            <select id="tur">
-              <option value="asil">İlk e-posta</option>
-              <option value="hatirlatma">Hatırlatma</option>
-            </select>
-            <label for="konu">Konu</label>
-            <textarea id="konu" rows="2" readonly></textarea>
-            <label for="gonderenAd">Gönderen adı</label>
-            <input id="gonderenAd" maxlength="70">
-            <p class="ipucu">Gönderen adres: <b id="gonderen"></b></p>
-            <label for="alici">Önce kendinize test gönderin</label>
-            <div class="yan">
-              <input id="alici" type="email" placeholder="adiniz@adresiniz.org">
-              <button type="button" id="test">Test gönder</button>
-            </div>
+      <div role="tabpanel" id="kisilerSekme" aria-labelledby="s-kisiler" hidden>
+        <section class="kart yukle">
+          <label class="birak" id="birak" for="dosya">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 31V9m0 0-9 9m9-9 9 9M9 30v7a3 3 0 0 0 3 3h24a3 3 0 0 0 3-3v-7"/></svg>
+            <b>CSV dosyasını buraya bırakın</b>
+            <span>ya da seçmek için tıklayın</span>
+          </label>
+          <input type="file" id="dosya" class="gizli" accept=".csv,text/csv">
+          <div class="yukle-not">
+            <p>Sütunlar: <b>ad soyad</b>, <b>email</b>, <b>yeni yıl mesajı</b>. Ad soyad ve e-posta zorunlu; mesaj boş kalabilir.</p>
+            <p>E-postalarda yalnız ilk ad kullanılır: Muhammed Enes Arslan → “Merhaba Muhammed”. Aynı e-postayı yeniden yüklerseniz linki değişmez.</p>
+            <div class="yan sar"><a href="#" id="ornek" class="hap">Örnek CSV indir</a><button type="button" class="ana" id="ekle">Tek kişi ekle</button></div>
           </div>
-          <iframe id="mail" title="E-posta önizlemesi" sandbox></iframe>
-        </div>
-      </section>
+          <div id="onizleme" class="onizleme" hidden></div>
+        </section>
+        <section class="kart">
+          <div class="baslik">
+            <h2>Kişi listesi</h2>
+            <input id="ara" type="search" placeholder="Ad ya da e-posta ara" aria-label="Kişi ara">
+            <select id="suz" aria-label="Duruma göre süz">
+              <option value="">Herkes</option>
+              <option value="acti">Kutusunu açanlar</option>
+              <option value="acmadi">Henüz açmayanlar</option>
+              <option value="sorunlu">E-postası sorunlu olanlar</option>
+            </select>
+            <button type="button" class="hap" id="teslim">Teslimi kontrol et</button>
+            <a href="/yonetim/api/linkler.csv" class="hap">Listeyi indir</a>
+          </div>
+          <div class="tablo">
+            <table>
+              <thead><tr><th>Kişi</th><th>Mesaj</th><th>E-posta</th><th>Kutu</th><th><span class="gizli">İşlemler</span></th></tr></thead>
+              <tbody id="kisiler"></tbody>
+            </table>
+          </div>
+          <p class="ipucu" id="bos"></p>
+        </section>
+      </div>
 
-      <section>
-        <h2><span>3</span> Gönder</h2>
-        <div class="yan sar">
-          <button type="button" class="ana" id="gonder">Gönder</button>
-          <button type="button" id="hatirlat">Hatırlat</button>
-          <p class="ipucu" id="ilerleme" role="status"></p>
+      <div role="tabpanel" id="epostaSekme" aria-labelledby="s-eposta" hidden>
+        <div class="iki">
+          <div class="sutun">
+            <section class="kart">
+              <p class="etiket">1 · Kontrol</p>
+              <h2>E-posta</h2>
+              <label for="tur">Hangi e-posta</label>
+              <select id="tur">
+                <option value="asil">İlk e-posta</option>
+                <option value="hatirlatma">Hatırlatma</option>
+              </select>
+              <label for="konu">Konu</label>
+              <textarea id="konu" rows="2" readonly></textarea>
+              <label for="gonderenAd">Gönderen adı</label>
+              <input id="gonderenAd" maxlength="70">
+              <p class="ipucu">Gönderen adres: <b id="gonderen"></b></p>
+            </section>
+            <section class="kart">
+              <p class="etiket">2 · Deneme</p>
+              <h2>Önce kendinize test gönderin</h2>
+              <div class="yan">
+                <input id="alici" type="email" placeholder="adiniz@adresiniz.org" aria-label="Test adresi">
+                <button type="button" class="hap" id="test">Test gönder</button>
+              </div>
+            </section>
+            <section class="kart altin">
+              <p class="etiket">3 · Gönderim</p>
+              <h2>Herkese gönder</h2>
+              <div class="yan sar">
+                <button type="button" class="ana" id="gonder">Gönder</button>
+                <button type="button" class="hap" id="hatirlat">Hatırlat</button>
+              </div>
+              <progress id="cubuk" hidden></progress>
+              <p class="ipucu" id="ilerleme" role="status"></p>
+            </section>
+          </div>
+          <section class="kart onizle">
+            <div class="baslik">
+              <h2>Önizleme</h2>
+              <div class="sekmeler kucuk" role="group" aria-label="Önizleme genişliği">
+                <button type="button" id="genis" aria-pressed="true">Bilgisayar</button>
+                <button type="button" id="dar" aria-pressed="false">Telefon</button>
+              </div>
+            </div>
+            <iframe id="mail" title="E-posta önizlemesi" sandbox></iframe>
+          </section>
         </div>
-        <progress id="cubuk" hidden></progress>
-      </section>
-
-      <section>
-        <div class="baslik">
-          <h2>Kişiler</h2>
-          <input id="ara" type="search" placeholder="Ad ya da e-posta ara" aria-label="Kişi ara">
-          <select id="suz" aria-label="Açılma durumuna göre süz">
-            <option value="">Herkes</option>
-            <option value="acti">Kutusunu açanlar</option>
-            <option value="acmadi">Henüz açmayanlar</option>
-            <option value="sorunlu">E-postası sorunlu olanlar</option>
-          </select>
-          <button type="button" id="teslim">Teslimi kontrol et</button>
-          <button type="button" id="ekle">Kişi ekle</button>
-          <a href="/yonetim/api/linkler.csv" class="bag">Listeyi indir</a>
-        </div>
-        <div class="tablo">
-          <table>
-            <thead><tr><th>Kişi</th><th>Mesaj</th><th>E-posta</th><th>Kutu</th><th><span class="gizli">İşlemler</span></th></tr></thead>
-            <tbody id="kisiler"></tbody>
-          </table>
-        </div>
-        <p class="ipucu" id="bos"></p>
-      </section>
+      </div>
     </main>
   </div>
   <dialog id="kisiKutu" aria-labelledby="kisiBaslik">
