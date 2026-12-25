@@ -32,6 +32,9 @@ function icerik() {
   return JSON.parse(JSON.stringify(kutu.window.HEDIYE));
 }
 
+// Kod dosyası eksik ya da bozuksa boş sayfa yayınlamak yerine hiç açılma.
+try { icerik(); } catch (e) { throw new Error(`icerik/veri.js okunamadı: ${e.message}`); }
+
 const depo = depoAc(ortam.VERI_DIZINI || join(kok, 'data'));
 const yonetim = yonetimKur({ kok, depo, ayar, icerik });
 
@@ -108,9 +111,13 @@ const sunucu = http.createServer(async (istek, yanit) => {
     const m = /^\/h\/([^/]+)\/?$/.exec(yol);
     if (m || yol === '/' || yol === '/index.html') {
       const nonce = randomBytes(16).toString('base64');
-      yanit.writeHead(200, { 'Content-Type': TUR['.html'], 'Cache-Control': 'no-store', ...GUVENLIK, 'Content-Security-Policy': csp(` 'nonce-${nonce}'`) });
+      // Sayfa başlıktan önce üretilir: hata olursa boş bir "başarılı" yanıt dönmesin.
+      const html = sayfa(m ? m[1] : '', istek.method === 'GET' && !url.searchParams.has('onizleme'), nonce);
+      // Gövde başlıktan önce hazırlanır: hata olursa boş "200" gitmesin.
       // ?onizleme: yöneticinin kendi bakışı sayılmaz.
-      return yanit.end(sayfa(m ? m[1] : '', istek.method === 'GET' && !url.searchParams.has('onizleme'), nonce));
+      const govde = sayfa(m ? m[1] : '', istek.method === 'GET' && !url.searchParams.has('onizleme'), nonce);
+      yanit.writeHead(200, { 'Content-Type': TUR['.html'], 'Cache-Control': 'no-store', ...GUVENLIK, 'Content-Security-Policy': csp(` 'nonce-${nonce}'`) });
+      return yanit.end(govde);
     }
     await dosyaGonder(istek, yanit, join(kok, 'public'), yol);
   } catch (e) {
