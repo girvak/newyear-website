@@ -4,5 +4,3 @@ node_modules/
 data/
 .deploy-hedef
 yeniyil-hediye/
-# gerçek indirim kodları depoya girmez
-icerik/veri.js

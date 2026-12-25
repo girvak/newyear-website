@@ -34,7 +34,7 @@ Sunucuda nginx zaten başka siteleri yayınlıyor. Uygulama Docker'da yalnız `1
 - `docker compose -p yeniyil down -v` kişi listesini ve linkleri siler.
 - Vercel ya da statik barındırma olmaz (kalıcı disk yok). Sunucunun tek kopyası çalışsın.
 - Adres gönderimden sonra değişirse gönderilmiş linkler açılmaz.
-- `data/` ve `.env` depoya girmez. `icerik/veri.js` kodları içerdiği için depo özel olmalı.
+- `data/` ve `.env` depoya girmez. `icerik/veri.js` indirim kodlarını içerir.
 
 ## Gönderim durumları
 - **Gönderildi**: Brevo kabul etti (teslim ve açılma bilgisi Brevo panelinde).
@@ -56,7 +56,3 @@ Bazı kurumsal e-posta filtreleri linkleri kendisi ziyaret eder; "Linke girdi" b
 - **E-posta** küçük harfe çevrilir, boşlukları temizlenir.
 - **Gönderilemedi:** Brevo e-postayı kabul etmedi. **Ulaşmadı:** kabul etti ama sonradan geri döndü. Panel açıkken teslim bilgisi kendiliğinden tazelenir; "Teslimi kontrol et" ile de bakılır.
 - Sorunlu kişide "E-postayı düzelt" → "Kaydet ve gönder".
-
-## İndirim kodları
-
-Gerçek kodlar `icerik/veri.js` dosyasındadır ve depoya konmaz. Depoyu yeni indirdiyseniz `icerik/veri.ornek.js` dosyasını `icerik/veri.js` adıyla kopyalayıp doldurun.
