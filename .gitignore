@@ -1,0 +1,8 @@
+.DS_Store
+node_modules/
+.env
+data/
+.deploy-hedef
+yeniyil-hediye/
+# gerçek indirim kodları depoya girmez
+icerik/veri.js

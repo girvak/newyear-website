@@ -1,0 +1,32 @@
+// Örnek dosya: gerçek kodlar depoda tutulmaz. icerik/veri.js adıyla kopyalayıp doldurun.
+// Sunucuda kalır; yalnız geçerli kişisel linkle açılan sayfaya gömülür.
+window.HEDIYE = {
+  // Örnek kişiler yalnız kendi bilgisayarında (localhost) çalışır.
+  "kisiler": {"ornek-deniz": {"ad": "Deniz"}, "ornek-elif": {"ad": "Elif"}, "ornek-kurum": {"ad": "Örnek Kurum"}},
+  "onizlemeNotu": "",
+  "acilisMesaji": "Bir yılı daha geride bırakırken, bu yıl boyunca GİRVAK ile aynı heyecanı paylaşan, birlikte üreten ve girişimcilik ekosistemine değer katma yolculuğumuzda yanımızda olan sizlere teşekkür etmek istedik.",
+  "kapanis": "İndirimler ilgili girişimler tarafından sunulmaktadır. Koşullar için girişimin sitesine bakınız.",
+  "gruplar": [
+    { "id": "kisisel", "baslik": "Size ve ekibinize", "alt": "Kodu girişimin sitesinde veya uygulamasında kullanabilirsiniz." },
+    { "id": "kurumsal", "baslik": "Kurumunuza", "alt": "İş süreçleriniz için kurumsal fırsatlar." }
+  ],
+  "hediyeler": [
+    {"grup": "kisisel", "ad": "Tahta", "logo": "tahta.webp", "neYapar": "Yapay zeka destekli sınav hazırlık platformu", "firsat": "%10 indirim", "kodlar": [{"kod": "ORNEK-KOD"}], "linkler": [{"url": "https://tahtaapp.com", "metin": "tahtaapp.com"}]},
+    {"grup": "kisisel", "ad": "Nil Aydın Global", "logo": "nilaydin.webp", "zemin": "#000000", "dolu": true, "neYapar": "Yurt dışı kariyer ve IELTS, TOEFL, YDS eğitimleri", "firsat": "IELTS, TOEFL, YDS kamplarında %20 indirim + CV kiti hediye", "kosul": "2027 kampları; partner çalışanları ve 1. derece yakınları için. İlk 2 partner kuruma ücretsiz 45 dk kariyer sohbeti (2027 ilk çeyrek).", "kodlar": [{"kod": "ORNEK-KOD"}]},
+    {"grup": "kisisel", "ad": "Kaptın Kaptın", "logo": "kaptinkaptin.webp", "zemin": "#fe7101", "dolu": true, "neYapar": "Gıda israfını azaltan indirimli alışveriş uygulaması", "firsat": "Gel-Al'da 200 TL indirim", "kosul": "Min. 500 TL Gel-Al alışverişinde, tek seferlik.", "kodlar": [{"kod": "ORNEK-KOD"}]},
+    {"grup": "kisisel", "ad": "Bikutumutluluk", "logo": "bikutumutluluk.webp", "neYapar": "Tasarım ürünler ve hediye kutuları", "firsat": "Tüm ürünlerde, indirimlere ek %10", "kodlar": [{"kod": "ORNEK-KOD"}], "linkler": [{"url": "https://bikutumutluluk.com", "metin": "bikutumutluluk.com"}]},
+    {"grup": "kisisel", "ad": "Biorenda", "logo": "biorenda.webp", "neYapar": "Mikroalg içerikli doğal cilt bakımı", "firsat": "Tüm ürünlerde %20 indirim", "kosul": "31 Ocak 2027'ye kadar; diğer kodlarla birleştirilemez.", "kodlar": [{"kod": "ORNEK-KOD"}], "linkler": [{"url": "https://biorenda.com", "metin": "biorenda.com"}]},
+    {"grup": "kisisel", "ad": "MEDHOM Cosmetics", "logo": "medhom.webp", "zemin": "#f7f7f7", "neYapar": "Ar-Ge temelli yerli cilt bakım markası", "firsat": "HYDRATE 50 ml'de indirimli fiyata ek 50 TL", "kosul": "MEDHOM Trendyol mağazasında geçerli.", "kodlar": [{"kod": "ORNEK-KOD"}], "linkler": [{"url": "https://medhomcosmetics.com", "metin": "medhomcosmetics.com"}]},
+    {"grup": "kisisel", "ad": "Hekimanne", "logo": "hekimanne.webp", "neYapar": "Anne ve çocuk sağlığı teknolojileri", "firsat": "BabyStar Premium ve TempStar'da avantajlı fiyat", "kodlar": [{"etiket": "BabyStar aylık", "kod": "ORNEK-KOD"}, {"etiket": "BabyStar yıllık", "kod": "ORNEK-KOD"}, {"etiket": "TempStar", "kod": "ORNEK-KOD"}], "linkler": [{"url": "https://babystar.co", "metin": "babystar.co"}, {"url": "https://tempstar.com.tr", "metin": "tempstar.com.tr"}]},
+    {"grup": "kisisel", "ad": "Curikido", "logo": "curikido.webp", "zemin": "#5257ec", "dolu": true, "neYapar": "Okul öncesi için Montessori mobil oyun", "firsat": "1 hafta ücretsiz deneme", "kodlar": [], "kodsuz": "Kod gerekmez, uygulama içinden başlatılır.", "linkler": [{"url": "https://curikido.com", "metin": "curikido.com"}]},
+    {"grup": "kisisel", "ad": "Varsapp", "logo": "varsapp.webp", "zemin": "#ec3a5c", "dolu": true, "neYapar": "Ev ve yaşam ürünleri kiralama platformu", "firsat": "Tüm kiralamalarda 300 TL indirim", "kodlar": [{"kod": "ORNEK-KOD"}], "linkler": [{"url": "https://varsapp.com", "metin": "varsapp.com"}]},
+    {"grup": "kisisel", "ad": "Factory Of Us", "logo": "factoryofus.webp", "zemin": "#64272e", "dolu": true, "neYapar": "3D yazıcıyla sürdürülebilir mobilya", "firsat": "%10 indirim", "kodlar": [{"kod": "ORNEK-KOD"}], "linkler": [{"url": "https://factoryofus.com", "metin": "factoryofus.com"}]},
+    {"grup": "kisisel", "ad": "Vignetim", "logo": "vignetim.svg", "neYapar": "Araçla seyahat için vinyet, HGS ve eSIM", "firsat": "Tüm eSIM paketlerinde %10 indirim", "kodlar": [{"kod": "ORNEK-KOD"}], "linkler": [{"url": "https://vignetim.com", "metin": "vignetim.com"}]},
+    {"grup": "kurumsal", "ad": "Evreka.ai", "logo": "evreka.webp", "neYapar": "Agentic yapay zeka ile süreç optimizasyonu", "firsat": "İlk agentic çözümde 1 yıl %30 indirim", "kodlar": [{"kod": "ORNEK-KOD"}], "linkler": [{"url": "https://evreka.ai", "metin": "evreka.ai"}]},
+    {"grup": "kurumsal", "ad": "DMtoLead", "logo": "dmtolead.webp", "neYapar": "Instagram ve WhatsApp mesajları için yapay zeka asistanı", "firsat": "Tüm paketlerde ilk 3 ay %50 indirim", "kosul": "İlk kez abone olanlar için; 100 kullanımla sınırlı.", "kodlar": [{"kod": "ORNEK-KOD"}], "linkler": [{"url": "https://dmtolead.com", "metin": "dmtolead.com"}]},
+    {"grup": "kurumsal", "ad": "Jobtogo", "logo": "jobtogo.webp", "neYapar": "Yapay zeka uzmanlarıyla proje bazlı çalışma", "firsat": "Hizmet komisyonunda %20 indirim", "kodlar": [{"kod": "ORNEK-KOD"}], "linkler": [{"url": "https://jobtogo.co", "metin": "jobtogo.co"}]},
+    {"grup": "kurumsal", "ad": "Hardal", "logo": "hardal.webp", "zemin": "#a082ff", "dolu": true, "neYapar": "Birinci taraf veri ve reklam analitiği", "firsat": "Tüm planlarda %20 indirim", "kodlar": [{"kod": "ORNEK-KOD"}]},
+    {"grup": "kurumsal", "ad": "For Physician", "logo": "forphysician.webp", "neYapar": "Hekimler için yapay zeka destekli sağlık platformu", "firsat": "Ücretsiz demo + ilk pilotta %10 indirim", "kosul": "İlaç firmaları, vakıf üniversiteleri ve özel hastaneler için. Talep: info@forphysician.net", "kodlar": [{"kod": "ORNEK-KOD"}], "linkler": [{"url": "https://forphysician.ai", "metin": "forphysician.ai"}]},
+    {"grup": "kurumsal", "ad": "Amanos Mühendislik", "logo": "amanos.webp", "neYapar": "Isıtma-soğutmada enerji tasarrufu teknolojileri", "firsat": "Ücretsiz enerji verimliliği analizi", "kodlar": [{"kod": "ORNEK-KOD"}], "linkler": [{"url": "https://amanosmuhendislik.com", "metin": "amanosmuhendislik.com"}]}
+  ]
+};

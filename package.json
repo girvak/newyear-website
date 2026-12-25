@@ -1,0 +1,11 @@
+{
+  "name": "newyear-website",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Kişiye özel linkle açılan yeni yıl hediye sitesi",
+  "engines": { "node": ">=20.12" },
+  "scripts": {
+    "start": "node server.mjs"
+  }
+}

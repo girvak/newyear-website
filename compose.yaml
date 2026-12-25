@@ -1,0 +1,38 @@
+# Sunucuda: docker compose up -d --build
+services:
+  site:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PUBLIC_URL: https://happynewyear.girisimcilikvakfi.org
+      HOST: 0.0.0.0
+      PORT: "2027"
+      VERI_DIZINI: /app/data
+      PROXY_IP_BASLIGI: x-forwarded-for
+    volumes:
+      - veri:/app/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:2027/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # HTTPS sertifikasını kendisi alır ve yeniler. 80 ve 443 portları açık olmalı.
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [site]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  veri:
+  caddy_data:
+  caddy_config:
