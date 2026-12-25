@@ -23,17 +23,15 @@ Ek paket yok; Node 20.12 veya üstü yeterli.
 | Kişiler, linkler, gönderim durumu | `data/kisiler.json` (yedekle) |
 
 ## Yayın: https://happynewyear.girisimcilikvakfi.org
-Gerekenler: Docker kurulu bir Linux sunucu (sabit IP, 80 ve 443 açık).
+Sunucuda nginx zaten başka siteleri yayınlıyor. Uygulama Docker'da yalnız `127.0.0.1:2027` adresinde çalışır; `deploy.sh` nginx'e tek bir dosya (`yeniyil.conf`) ekler ve mevcut sertifikalardan alan adını kapsayanı kullanır.
 
-1. Cloudflare > DNS: `A` kaydı, ad `happynewyear`, değer sunucunun IP'si. İlk sertifika alınana kadar **DNS only** (gri bulut) olsun.
-2. Proje klasörünü sunucuya kopyala (`data/`, `.env`, `yeniyil-hediye/` hariç).
-3. Sunucuda `.env` oluştur: `BREVO_API_KEY` yeterli; adres `compose.yaml` içinde hazır.
-4. `docker compose up -d --build`
-5. https://happynewyear.girisimcilikvakfi.org/yonetim açılır. **CSV'yi buraya yükle ve e-postaları buradan gönder**; bilgisayarındaki linkler yayında çalışmaz.
+1. Cloudflare > DNS: `A` kaydı, ad `happynewyear`, değer sunucunun IP'si (ana siteyle aynı ayar).
+2. Bu bilgisayardan: `./deploy.sh girvak@sunucu-ip`
+3. https://happynewyear.girisimcilikvakfi.org/yonetim açılır. **CSV'yi buraya yükle ve e-postaları buradan gönder**; bilgisayarındaki linkler yayında çalışmaz.
 
-- Güncelleme: dosyaları kopyala, 4. adımı tekrarla. Kişi listesi `veri` biriminde kalır.
-- Yedek: `docker compose cp site:/app/data/kisiler.json ./kisiler-yedek.json`
-- `docker compose down -v` kişi listesini ve linkleri siler.
+- Güncelleme: `./deploy.sh`. Kişi listesi `veri` biriminde kalır.
+- Yedek: `docker compose -p yeniyil cp site:/app/data/kisiler.json ./kisiler-yedek.json`
+- `docker compose -p yeniyil down -v` kişi listesini ve linkleri siler.
 - Vercel ya da statik barındırma olmaz (kalıcı disk yok). Sunucunun tek kopyası çalışsın.
 - Adres gönderimden sonra değişirse gönderilmiş linkler açılmaz.
 - `data/` ve `.env` depoya girmez. `icerik/veri.js` kodları içerdiği için depo özel olmalı.
@@ -58,10 +56,6 @@ Bazı kurumsal e-posta filtreleri linkleri kendisi ziyaret eder; "Linke girdi" b
 - **E-posta** küçük harfe çevrilir, boşlukları temizlenir.
 - **Gönderilemedi:** Brevo e-postayı kabul etmedi. **Ulaşmadı:** kabul etti ama sonradan geri döndü. Panel açıkken teslim bilgisi kendiliğinden tazelenir; "Teslimi kontrol et" ile de bakılır.
 - Sorunlu kişide "E-postayı düzelt" → "Kaydet ve gönder".
-
-## Yayına kurma
-
-`./deploy.sh kullanici@sunucu-ip` (sonraki güncellemelerde yalnız `./deploy.sh`). Sunucuya SSH erişimi, açık 80/443 portları ve alan adını sunucuya gösteren bir DNS kaydı gerekir.
 
 ## İndirim kodları
 

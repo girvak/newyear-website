@@ -15,6 +15,64 @@ dur()  { printf '\nHATA: %s\n' "$*" >&2; exit 1; }
 adim() { printf '\n==> %s\n' "$*"; }
 onay() { local c; read -r -p "$1 [e/H] " c; [[ "$c" == [eE] ]]; }
 
+# Mevcut nginx'e yalnız bu alan adı için TEK bir dosya ekler; başka hiçbir ayara dokunmaz.
+nginx_ayarla() {
+  local dosya bag="" crt="" key="" c k yedek=""
+  adim "nginx ayarlanıyor"
+  if grep -q 'sites-enabled' /etc/nginx/nginx.conf; then
+    dosya="/etc/nginx/sites-available/$PROJE.conf"; bag="/etc/nginx/sites-enabled/$PROJE.conf"
+  else
+    dosya="/etc/nginx/conf.d/$PROJE.conf"
+  fi
+  $KOK nginx -t >/dev/null 2>&1 || dur "nginx'in mevcut ayarı zaten hatalı; hiçbir şey eklenmedi ('sudo nginx -t' ile bakın)."
+
+  # Sunucudaki sertifikalardan bu alan adını kapsayanı bulur.
+  while read -r c k; do
+    if $KOK openssl x509 -in "$c" -noout -checkhost "$ALAN" 2>/dev/null | grep -q 'does match'; then crt="$c"; key="$k"; break; fi
+  done < <($KOK nginx -T 2>/dev/null | sed 's/#.*//' | tr '{};' '\n\n\n' | awk '
+    $1=="ssl_certificate"     { c=$2 }
+    $1=="ssl_certificate_key" { k=$2 }
+    c!="" && k!="" { print c, k; c=""; k="" }')
+  [[ -n "$crt" ]] || dur "nginx'te $ALAN adresini kapsayan bir sertifika yok. Cloudflare Origin ya da certbot sertifikası gerekli."
+  echo "Sertifika: $crt"
+
+  if $KOK test -f "$dosya"; then yedek="$(mktemp)"; $KOK cat "$dosya" > "$yedek"; fi
+  $KOK tee "$dosya" >/dev/null <<NGINX
+# Yeni yıl sitesi. deploy.sh yazar; elle değişiklik bir sonraki kurulumda silinir.
+server {
+    listen 80;
+    listen [::]:80;
+    server_name $ALAN;
+    return 301 https://\$host\$request_uri;
+}
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name $ALAN;
+
+    ssl_certificate     $crt;
+    ssl_certificate_key $key;
+    client_max_body_size 3m;
+    add_header Strict-Transport-Security "max-age=31536000" always;
+
+    location / {
+        proxy_pass http://127.0.0.1:2027;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+    }
+}
+NGINX
+  [[ -z "$bag" ]] || $KOK ln -sfn "$dosya" "$bag"
+
+  if ! $KOK nginx -t; then
+    if [[ -n "$yedek" ]]; then $KOK cp "$yedek" "$dosya"; else $KOK rm -f "$dosya" ${bag:+"$bag"}; fi
+    dur "Yeni nginx ayarı geçmedi; geri alındı. Diğer siteler etkilenmedi."
+  fi
+  $KOK nginx -s reload
+  [[ -z "$yedek" ]] || rm -f "$yedek"
+}
+
 # ---------- Sunucuda çalışan bölüm ----------
 if [[ "${1:-}" == "--sunucu" ]]; then
   cd "$(dirname "$0")"
@@ -31,14 +89,15 @@ if [[ "${1:-}" == "--sunucu" ]]; then
   DOCKER="docker"; docker info >/dev/null 2>&1 || DOCKER="$KOK docker"
   $DOCKER compose version >/dev/null 2>&1 || dur "Sunucuda 'docker compose' eklentisi yok."
 
-  adim "Kuruluyor"
+  command -v nginx >/dev/null 2>&1 || $KOK sh -c 'command -v nginx' >/dev/null || dur "Sunucuda nginx bulunamadı."
+
+  adim "Uygulama kuruluyor"
   if ! $DOCKER compose -p "$PROJE" up -d --build --wait --wait-timeout 180; then
     $DOCKER compose -p "$PROJE" logs --tail 40
-    dur "Kurulum tamamlanamadı. 80 ve 443 portlarını başka bir program (nginx, apache) kullanıyor olabilir."
+    dur "Uygulama başlatılamadı. 2027 portu dolu olabilir."
   fi
-  # Caddyfile değiştiyse yeniden okunsun.
-  $DOCKER compose -p "$PROJE" restart caddy >/dev/null
   $DOCKER compose -p "$PROJE" ps
+  nginx_ayarla
   exit 0
 fi
 
@@ -94,4 +153,4 @@ for i in $(seq 1 24); do
   fi
   sleep 5
 done
-dur "Kurulum yapıldı ama https://$ALAN açılmıyor. DNS kaydını ve sunucuda 80/443 portlarının açık olduğunu kontrol edin."
+dur "Kurulum yapıldı ama https://$ALAN açılmıyor. Cloudflare'deki DNS kaydını kontrol edin."

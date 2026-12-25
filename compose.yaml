@@ -1,4 +1,5 @@
-# Sunucuda: docker compose up -d --build
+# Sunucuda: ./deploy.sh (ya da: docker compose -p yeniyil up -d --build)
+# Sunucudaki nginx 80/443'ü kullanır; uygulama yalnız sunucunun içinden erişilir.
 services:
   site:
     build: .
@@ -9,7 +10,10 @@ services:
       HOST: 0.0.0.0
       PORT: "2027"
       VERI_DIZINI: /app/data
-      PROXY_IP_BASLIGI: x-forwarded-for
+      # Site Cloudflare arkasında: ziyaretçinin adresi bu başlıkta gelir.
+      PROXY_IP_BASLIGI: cf-connecting-ip
+    ports:
+      - "127.0.0.1:2027:2027"
     volumes:
       - veri:/app/data
     healthcheck:
@@ -18,21 +22,5 @@ services:
       timeout: 5s
       retries: 3
 
-  # HTTPS sertifikasını kendisi alır ve yeniler. 80 ve 443 portları açık olmalı.
-  caddy:
-    image: caddy:2
-    restart: unless-stopped
-    depends_on: [site]
-    ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
-
 volumes:
   veri:
-  caddy_data:
-  caddy_config:
