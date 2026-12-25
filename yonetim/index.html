@@ -54,19 +54,16 @@
 
   <div id="panel" hidden>
     <header>
-      <p class="marka"><span class="logo" role="img" aria-label="Girişimcilik Vakfı"></span></p>
-      <button type="button" class="hap" id="cikis">Çıkış</button>
-    </header>
-    <main>
-      <div class="giris-baslik">
-        <h1>Yeni yıl gönderimi</h1>
-        <p>Listeyi yükleyin, e-postayı kontrol edip gönderin; kimin kutusunu açtığını buradan izleyin.</p>
-      </div>
+      <span class="logo" role="img" aria-label="Girişimcilik Vakfı"></span>
       <nav class="sekmeler" role="tablist" aria-label="Bölümler">
         <button type="button" role="tab" id="s-genel" aria-controls="genel">Genel</button>
         <button type="button" role="tab" id="s-kisiler" aria-controls="kisilerSekme">Kişiler</button>
         <button type="button" role="tab" id="s-eposta" aria-controls="epostaSekme">E-posta</button>
       </nav>
+      <button type="button" class="hap" id="cikis">Çıkış</button>
+    </header>
+    <main>
+      <h1 class="gizli">Yeni yıl gönderimi</h1>
       <ul class="uyari" id="engeller" hidden></ul>
 
       <div role="tabpanel" id="genel" aria-labelledby="s-genel">
@@ -108,15 +105,12 @@
         <section class="kart yukle">
           <label class="birak" id="birak" for="dosya">
             <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 31V9m0 0-9 9m9-9 9 9M9 30v7a3 3 0 0 0 3 3h24a3 3 0 0 0 3-3v-7"/></svg>
-            <b>CSV dosyasını buraya bırakın</b>
-            <span>ya da seçmek için tıklayın</span>
+            <b>CSV yükle</b>
+            <span>ad soyad, email, mesaj (isteğe bağlı)</span>
           </label>
           <input type="file" id="dosya" class="gizli" accept=".csv,text/csv">
-          <div class="yukle-not">
-            <p>Sütunlar: <b>ad soyad</b>, <b>email</b>, <b>yeni yıl mesajı</b>. Ad soyad ve e-posta zorunlu; mesaj boş kalabilir.</p>
-            <p>E-postalarda yalnız ilk ad kullanılır: Muhammed Enes Arslan → “Merhaba Muhammed”. Aynı e-postayı yeniden yüklerseniz linki değişmez.</p>
-            <div class="yan sar"><a href="#" id="ornek" class="hap">Örnek CSV indir</a><button type="button" class="ana" id="ekle">Tek kişi ekle</button></div>
-          </div>
+          <a href="#" id="ornek" class="hap">Örnek CSV</a>
+          <button type="button" class="ana" id="ekle">Kişi ekle</button>
           <div id="onizleme" class="onizleme" hidden></div>
         </section>
         <section class="kart">
@@ -130,7 +124,7 @@
               <option value="sorunlu">E-postası sorunlu olanlar</option>
             </select>
             <button type="button" class="hap" id="teslim">Teslimi kontrol et</button>
-            <a href="/yonetim/api/linkler.csv" class="hap">Listeyi indir</a>
+            <a href="/yonetim/api/linkler.csv" class="hap" id="indir">Listeyi indir</a>
           </div>
           <div class="tablo">
             <table>
@@ -146,29 +140,18 @@
         <div class="iki">
           <div class="sutun">
             <section class="kart">
-              <p class="etiket">1 · Kontrol</p>
-              <h2>E-posta</h2>
-              <label for="tur">Hangi e-posta</label>
-              <select id="tur">
-                <option value="asil">İlk e-posta</option>
-                <option value="hatirlatma">Hatırlatma</option>
-              </select>
-              <label for="konu">Konu</label>
-              <textarea id="konu" rows="2" readonly></textarea>
               <label for="gonderenAd">Gönderen adı</label>
               <input id="gonderenAd" maxlength="70">
               <p class="ipucu">Gönderen adres: <b id="gonderen"></b></p>
             </section>
             <section class="kart">
-              <p class="etiket">2 · Deneme</p>
-              <h2>Önce kendinize test gönderin</h2>
+              <h2>Test gönderin</h2>
               <div class="yan">
                 <input id="alici" type="email" placeholder="adiniz@adresiniz.org" aria-label="Test adresi">
-                <button type="button" class="hap" id="test">Test gönder</button>
+                <button type="button" class="hap" id="test">Gönder</button>
               </div>
             </section>
             <section class="kart altin">
-              <p class="etiket">3 · Gönderim</p>
               <h2>Herkese gönder</h2>
               <div class="yan sar">
                 <button type="button" class="ana" id="gonder">Gönder</button>
@@ -178,15 +161,35 @@
               <p class="ipucu" id="ilerleme" role="status"></p>
             </section>
           </div>
-          <section class="kart onizle">
+          <section class="kart sablon">
             <div class="baslik">
-              <h2>Önizleme</h2>
-              <div class="sekmeler kucuk" role="group" aria-label="Önizleme genişliği">
-                <button type="button" id="genis" aria-pressed="true">Bilgisayar</button>
-                <button type="button" id="dar" aria-pressed="false">Telefon</button>
+              <select id="tur" aria-label="Hangi e-posta">
+                <option value="asil">İlk e-posta</option>
+                <option value="hatirlatma">Hatırlatma</option>
+              </select>
+              <div class="sekmeler kucuk" role="group" aria-label="Görünüm">
+                <button type="button" id="genis" aria-pressed="true">Web</button>
+                <button type="button" id="dar" aria-pressed="false">Mobil</button>
+                <button type="button" id="gMetin" aria-pressed="false">Metinler</button>
+                <button type="button" id="gHtml" aria-pressed="false">HTML</button>
               </div>
             </div>
+            <label for="konu">Konu</label>
+            <input id="konu" maxlength="200">
+            <p class="hata" id="sablonHata" role="alert"></p>
             <iframe id="mail" title="E-posta önizlemesi" sandbox></iframe>
+            <div id="metinler" class="metinler" hidden></div>
+            <div id="htmlAlani" hidden>
+              <textarea id="kaynak" spellcheck="false" aria-label="E-posta HTML kodu"></textarea>
+              <p class="ipucu">Kullanabileceğiniz alanlar: {{selam}} {{ad}} {{mesaj}} {{ozel_not}} {{link}} (zorunlu) {{kok}}</p>
+            </div>
+            <div class="kayit">
+              <label class="hap" id="yukle" for="sablonDosya">HTML yükle</label>
+              <input type="file" id="sablonDosya" class="gizli" accept=".html,.htm,text/html">
+              <button type="button" class="hap" id="varsayilan">Varsayılana dön</button>
+              <span class="ipucu" id="sablonDurum" role="status"></span>
+              <button type="button" class="ana" id="sablonKaydet">Kaydet</button>
+            </div>
           </section>
         </div>
       </div>

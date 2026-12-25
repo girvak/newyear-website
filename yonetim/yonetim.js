@@ -10,6 +10,7 @@
   const DURUM = { bekliyor: 'Bekliyor', gonderiliyor: 'Gönderiliyor', gonderildi: 'Gönderildi', hata: 'Gönderilemedi', belirsiz: 'Belirsiz', ulasmadi: 'Ulaşmadı' };
   const SORUNLU = ['hata', 'belirsiz', 'ulasmadi'];
   let veri = null, dosya = null, zamanlayici = 0, bildirimZ = 0, mailZ = 0;
+  let sablon = null, kirli = false, gorunum = 'genis';
 
   const SEKMELER = { genel: 'genel', kisiler: 'kisilerSekme', eposta: 'epostaSekme' };
   function sekme(ad) {
@@ -142,17 +143,20 @@
   const bekleyen = () => veri.kisiler.filter((k) => k.durum === 'bekliyor' || k.durum === 'hata').length;
   const mailAlanlari = () => ({ gonderenAd: $('gonderenAd').value, tur: $('tur').value });
   const hatirlanacak = () => veri.kisiler.filter((k) => k.hatirlatilabilir).length;
-  const konuYaz = () => { $('konu').value = $('tur').value === 'hatirlatma' ? veri.hatirlatmaKonusu : veri.konu; };
   const tarih = (t) => new Date(t).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
   function gonderDugmesi() {
     const n = bekleyen();
     $('gonder').textContent = n ? `${n} kişiye gönder` : 'Gönderilecek kimse yok';
-    $('gonder').disabled = !n || veri.engeller.length > 0 || veri.is.suruyor;
+    $('gonder').disabled = !n || veri.engeller.length > 0 || veri.is.suruyor || kirli;
     const h = hatirlanacak();
     $('hatirlat').textContent = h ? `Açmayan ${h} kişiye hatırlat` : 'Hatırlatılacak kimse yok';
-    $('hatirlat').disabled = !h || veri.engeller.length > 0 || veri.is.suruyor;
-    $('test').disabled = !veri.testHazir;
+    $('hatirlat').disabled = !h || veri.engeller.length > 0 || veri.is.suruyor || kirli;
+    $('test').disabled = !veri.testHazir || kirli;
+    $('sablonKaydet').disabled = !kirli || veri.is.suruyor;
+    $('varsayilan').hidden = !sablon?.ozel;
+    // Test ve gönderim kaydedilmiş şablonu kullanır.
+    $('sablonDurum').textContent = kirli ? 'Kaydedilmedi. Göndermeden önce kaydedin.' : sablon?.ozel ? 'Kaydettiğiniz şablon kullanılıyor.' : 'Varsayılan şablon.';
   }
 
   function ciz(v) {
@@ -160,7 +164,6 @@
     $('giris').hidden = true;
     $('panel').hidden = false;
     $('gonderen').textContent = v.gonderen;
-    konuYaz();
     $('engeller').hidden = !v.engeller.length;
     $('engeller').replaceChildren(...v.engeller.map((e) => el('li', '', e)));
     istatistik(v);
@@ -193,6 +196,7 @@
     'Gönder': 'M4 12 20 4l-5 16-3-7-8-1z',
     'Yeniden gönder': 'M4 12 20 4l-5 16-3-7-8-1z',
     'Düzenle': 'M5 19h4L19 9l-4-4L5 15zM13 7l4 4',
+    'E-postayı düzelt': 'M5 19h4L19 9l-4-4L5 15zM13 7l4 4',
     'Sil': 'M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12',
   };
   function ikonlu(e, ad) {
@@ -205,7 +209,7 @@
     svg.append(yol);
     e.replaceChildren(svg);
     e.classList.add('ikon');
-    e.title = ad;
+    e.dataset.ad = ad; // üzerine gelince görünen etiket
     e.setAttribute('aria-label', ad);
   }
 
@@ -215,10 +219,13 @@
     kim.append(el('b', '', k.ad || '(adsız)'), el('small', '', k.email));
     const mesaj = el('td', 'mesaj');
     mesaj.append(el('div', '', k.mesaj || 'Genel mesaj'));
+    mesaj.title = k.mesaj || '';
+    kim.title = `${k.ad} ${k.email}`;
     const d = el('td');
     d.append(el('span', `rozet ${k.durum}`, DURUM[k.durum] || k.durum));
     if (k.teslim) d.append(el('small', '', 'Ulaştı'));
     if (k.hata) d.append(el('small', '', k.hata));
+    if (k.hata) d.title = k.hata;
     const h = el('td');
     const [ad, sinif, t] = k.acildi ? ['Açtı', 'gonderildi', k.acildi] : k.ziyaret ? ['Linke girdi', '', k.ziyaret] : ['Henüz girmedi', '', null];
     h.append(el('span', `rozet ${sinif}`, ad));
@@ -296,15 +303,74 @@
   function mailOnizle() {
     clearTimeout(mailZ);
     mailZ = setTimeout(async () => {
-      try { $('mail').srcdoc = (await api('eposta-onizle', mailAlanlari())).html; } catch (e) { bildir(e.message); }
+      try {
+        $('mail').srcdoc = (await api('eposta-onizle', { ...mailAlanlari(), ...(kirli && { html: sablon.html }) })).html;
+        $('sablonHata').textContent = '';
+      } catch (e) { $('sablonHata').textContent = e.message; }
     }, 300);
+  }
+
+  function degisti() {
+    kirli = true;
+    gonderDugmesi();
+  }
+
+  async function sablonYukle() {
+    sablon = await api('sablon', { tur: $('tur').value });
+    kirli = false;
+    sablonCiz();
+  }
+
+  function sablonCiz() {
+    $('konu').value = sablon.konu;
+    $('kaynak').value = sablon.html;
+    $('sablonHata').textContent = '';
+    goster(gorunum);
+    gonderDugmesi();
+  }
+
+  function goster(ad) {
+    gorunum = ad;
+    for (const id of ['genis', 'dar', 'gMetin', 'gHtml']) $(id).setAttribute('aria-pressed', String(id === ad));
+    const onizleme = ad === 'genis' || ad === 'dar';
+    $('mail').hidden = !onizleme;
+    $('mail').classList.toggle('dar', ad === 'dar');
+    $('metinler').hidden = ad !== 'gMetin';
+    $('htmlAlani').hidden = ad !== 'gHtml';
+    if (onizleme) mailOnizle();
+    else if (ad === 'gMetin') metinleriCiz();
+  }
+
+  // HTML etiketlerine dokunmadan yalnız görünen yazılar kutu kutu düzenlenir.
+  const ETIKET = /(<!--[\s\S]*?-->|<(?:style|script|title)\b[\s\S]*?<\/(?:style|script|title)\s*>|<(?:"[^"]*"|'[^']*'|[^'">])*>)/i;
+  const coz = (s) => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; };
+  const kodla = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\u00a0/g, '&nbsp;').replace(/\n/g, '<br>');
+  function metinleriCiz() {
+    const parcalar = sablon.html.split(ETIKET);
+    const kutular = [];
+    parcalar.forEach((p, i) => {
+      if (i % 2 || !/[\p{L}\p{N}]/u.test(coz(p).replace(/\{\{\w+\}\}/g, ''))) return;
+      const [, bas, orta, son] = /^(\s*)([\s\S]*?)(\s*)$/.exec(p);
+      const t = el('textarea');
+      t.value = coz(orta.replace(/\s+/g, ' '));
+      t.rows = Math.min(6, Math.ceil(t.value.length / 60) || 1);
+      t.setAttribute('aria-label', `Metin ${kutular.length + 1}`);
+      t.oninput = () => {
+        parcalar[i] = bas + kodla(t.value) + son;
+        sablon.html = parcalar.join('');
+        $('kaynak').value = sablon.html;
+        degisti();
+      };
+      kutular.push(t);
+    });
+    $('metinler').replaceChildren(...(kutular.length ? kutular : [el('p', 'ipucu', 'Bu şablonda düzenlenecek metin bulunamadı.')]));
   }
 
   async function ac() {
     const v = await api('durum');
     $('gonderenAd').value = v.ayar.gonderenAd;
     ciz(v);
-    mailOnizle();
+    await sablonYukle();
   }
 
   async function kodIste() {
@@ -382,7 +448,43 @@
   };
 
   $('gonderenAd').onchange = mailOnizle;
-  $('tur').onchange = () => { konuYaz(); mailOnizle(); };
+  let tur = 'asil';
+  async function turSec(yeni) {
+    if (yeni !== tur && kirli && !confirm('Kaydedilmemiş değişiklikler silinsin mi?')) { $('tur').value = tur; return; }
+    if (yeni === tur && kirli) return;
+    tur = yeni;
+    $('tur').value = yeni;
+    try { await sablonYukle(); } catch (e) { bildir(e.message); }
+  }
+  $('tur').onchange = () => turSec($('tur').value);
+  $('konu').oninput = () => { sablon.konu = $('konu').value; degisti(); };
+  $('kaynak').oninput = () => { sablon.html = $('kaynak').value; degisti(); };
+  $('sablonDosya').onchange = async () => {
+    const f = $('sablonDosya').files[0];
+    $('sablonDosya').value = '';
+    if (!f) return;
+    if (f.size > 300000) return bildir('Dosya 300 KB sınırını aşıyor.');
+    sablon.html = await f.text();
+    $('kaynak').value = sablon.html;
+    degisti();
+    goster('genis');
+    bildir('Dosya yüklendi. Önizlemeye bakıp kaydedin.');
+  };
+  const sablonIstegi = async (uc, govde, mesaj) => {
+    try {
+      const v = await api(uc, govde);
+      sablon = v.sablon;
+      kirli = false;
+      ciz(v);
+      sablonCiz();
+      bildir(mesaj);
+    } catch (e) { $('sablonHata').textContent = e.message; }
+  };
+  $('sablonKaydet').onclick = () => sablonIstegi('sablon-kaydet', { tur, konu: sablon.konu, html: sablon.html }, 'Kaydedildi. Bundan sonraki e-postalar bu şablonla gidecek.');
+  $('varsayilan').onclick = () => {
+    if (confirm('Kaydettiğiniz şablon silinip varsayılana dönülsün mü?')) sablonIstegi('sablon-sil', { tur }, 'Varsayılan şablona dönüldü.');
+  };
+  window.addEventListener('beforeunload', (e) => { if (kirli && veri) e.preventDefault(); });
   $('hatirlat').onclick = eylem($('hatirlat'), async () => {
     const n = hatirlanacak();
     if (confirm(`Kutusunu açmayan ${n} kişiye "${veri.hatirlatmaKonusu}" konulu hatırlatma gönderilsin mi? Bu geri alınamaz.`)) ciz(await api('hatirlat', { ...mailAlanlari(), adet: n }));
@@ -392,14 +494,8 @@
   for (const ad of Object.keys(SEKMELER)) $(`s-${ad}`).onclick = () => sekme(ad);
   sekme(location.hash.slice(1));
   $('sorunGit').onclick = () => { $('suz').value = 'sorunlu'; $('ara').value = ''; tablo(); sekme('kisiler'); };
-  $('hatirGit').onclick = () => { $('tur').value = 'hatirlatma'; konuYaz(); mailOnizle(); sekme('eposta'); };
-  for (const [id, dar] of [['genis', false], ['dar', true]]) {
-    $(id).onclick = () => {
-      $('mail').classList.toggle('dar', dar);
-      $('genis').setAttribute('aria-pressed', String(!dar));
-      $('dar').setAttribute('aria-pressed', String(dar));
-    };
-  }
+  $('hatirGit').onclick = () => { turSec('hatirlatma'); sekme('eposta'); };
+  for (const id of ['genis', 'dar', 'gMetin', 'gHtml']) $(id).onclick = () => goster(id);
   // Dosya sürükleyip bırakma, seçmeyle aynı yoldan yürür.
   for (const olay of ['dragover', 'dragleave', 'drop']) {
     $('birak').addEventListener(olay, (e) => {

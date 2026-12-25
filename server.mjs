@@ -4,7 +4,7 @@ import { stat } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { depoAc } from './lib/depo.mjs';
 import { ilkAd } from './lib/ad.mjs';
 import { yonetimKur } from './lib/yonetim.mjs';
@@ -56,6 +56,12 @@ function isaretle(k, alan) {
 }
 
 // Kişinin sayfasına yalnız kendi adı, mesajı ve hediyeler gömülür.
+// Stil ve betik adresine içeriğin özeti eklenir: Cloudflare ve tarayıcı eski kopyayı kullanamaz.
+const surumle = (html) => html.replace(/(href|src)="(\/stil\.css|\/uygulama\.js|\/yonetim\/yonetim\.(?:css|js))"/g, (_, oz, yol) => {
+  const dosya = join(kok, yol.startsWith('/yonetim/') ? '' : 'public', yol);
+  return `${oz}="${yol}?v=${createHash('sha256').update(readFileSync(dosya)).digest('hex').slice(0, 10)}"`;
+});
+
 function sayfa(token, izle, nonce) {
   const v = icerik();
   const kayitli = depo.veri.kisiler.find((k) => k.token === token);
@@ -67,7 +73,7 @@ function sayfa(token, izle, nonce) {
     ? { ...v, kisiler: { [token]: kisi } }
     : { kisiler: {}, hediyeler: [], gruplar: [], acilisMesaji: '' };
   const gomulu = JSON.stringify(veri).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
-  const html = readFileSync(join(kok, 'public', 'index.html'), 'utf8');
+  const html = surumle(readFileSync(join(kok, 'public', 'index.html'), 'utf8'));
   return html.replace('<script src="/veri.js"></script>', () => `<script nonce="${nonce}">window.HEDIYE=${gomulu}</script>`);
 }
 
@@ -97,7 +103,7 @@ const sunucu = http.createServer(async (istek, yanit) => {
   try {
     const url = new URL(istek.url, 'http://x');
     const yol = decodeURIComponent(url.pathname);
-    if (yol === '/yonetim' || yol.startsWith('/yonetim/')) return await yonetim(istek, yanit, url, { dosyaGonder, GUVENLIK });
+    if (yol === '/yonetim' || yol.startsWith('/yonetim/')) return await yonetim(istek, yanit, url, { dosyaGonder, GUVENLIK, surumle });
     const a = /^\/h\/([^/]+)\/acildi$/.exec(yol);
     if (a && istek.method === 'POST') {
       isaretle(depo.veri.kisiler.find((k) => k.token === a[1]), 'acildi');

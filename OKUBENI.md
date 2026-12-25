@@ -19,8 +19,10 @@ Ek paket yok; Node 20.12 veya üstü yeterli.
 |---|---|
 | Girişimler, indirimler, kodlar, genel mesaj | `icerik/veri.js` |
 | E-posta şablonu (`{{selam}} {{ad}} {{ozel_not}} {{link}} {{kok}}`) | `icerik/eposta.html` |
-| E-posta konusu (sabit) | `lib/yonetim.mjs` içindeki `KONU` |
+| Varsayılan e-posta konusu | `lib/yonetim.mjs` içindeki `KONU` |
 | Kişiler, linkler, gönderim durumu | `data/kisiler.json` (yedekle) |
+
+Panelde **E-posta** sekmesinden konu ve şablon düzenlenip kaydedilebilir. Kaydedilen şablon sunucudaki veri dizininde durur ve `icerik/` altındaki varsayılanın yerine geçer; "Varsayılana dön" onu siler.
 
 ## Yayın: https://happynewyear.girisimcilikvakfi.org
 Sunucuda nginx zaten başka siteleri yayınlıyor. Uygulama Docker'da yalnız `127.0.0.1:2027` adresinde çalışır; `deploy.sh` nginx'e tek bir dosya (`yeniyil.conf`) ekler ve mevcut sertifikalardan alan adını kapsayanı kullanır.
